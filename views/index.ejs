@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculate Your Body Mass Index(BMI)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="card">
+
+  <div class="logo">
+    <div class="logo-icon">⚖️</div>
+    <div>
+      <h1>BMI Calculator</h1>
+      <p>Body Mass Index · PDF Report</p>
+    </div>
+  </div>
+
+  <!-- CALCULATE form -->
+  <form action="/calculate" method="POST">
+    <label for="weight">Weight</label>
+    <div class="input-wrap">
+      <input type="number" id="weight" name="weight" placeholder="70"
+             min="1" max="500" step="0.1"
+             value="<%= result ? result.weight : '' %>" required />
+      <span class="unit">kg</span>
+    </div>
+
+    <label for="height">Height</label>
+    <div class="input-wrap">
+      <input type="number" id="height" name="height" placeholder="175"
+             min="50" max="250" step="0.1"
+             value="<%= result ? result.height : '' %>" required />
+      <span class="unit">cm</span>
+    </div>
+
+    <div class="btn-row">
+      <button type="submit" class="btn-calc">Calculate BMI</button>
+
+      <!-- PDF button lives inside its own form but we overlay it -->
+    </div>
+  </form>
+
+  <!-- PDF form (separate POST) -->
+  <% if (result) { %>
+  <form action="/generate-pdf" method="POST" style="margin-top:0.75rem">
+    <input type="hidden" name="weight" value="<%= result.weight %>" />
+    <input type="hidden" name="height" value="<%= result.height %>" />
+    <button type="submit" class="btn-pdf">⬇ Download PDF Report</button>
+  </form>
+  <% } %>
+
+  <% if (error) { %>
+    <div class="error">⚠ <%= error %></div>
+  <% } %>
+
+  <!-- Result panel -->
+  <% if (result) {
+    const cls = result.category === 'Normal weight' ? 'green'
+              : result.category === 'Underweight'   ? 'blue'
+              : result.category === 'Overweight'    ? 'yellow'
+              : 'red';
+
+    // Indicator position: map BMI 10–40+ → 0–100%
+    const pct = Math.min(Math.max(((result.bmi - 10) / 30) * 100, 2), 98);
+  %>
+  <div class="result">
+    <div class="result-top">
+      <div>
+        <div class="bmi-value c-<%= cls %>"><%= result.bmi %></div>
+        <div class="bmi-unit">kg / m²</div>
+      </div>
+      <span class="badge bg-<%= cls %>"><%= result.category %></span>
+    </div>
+
+    <div class="scale">
+      <div class="indicator-row">
+      <div class="indicator" style="--posicao-left: <%= pct.toFixed(1) %>%;"></div>
+      </div>
+      <div class="scale-bar">
+        <div class="seg" style="background:#3b82f6"></div>
+        <div class="seg" style="background:#22c55e; flex:1.6"></div>
+        <div class="seg" s tyle="background:#f59e0b; flex:1.3"></div>
+        <div class="seg" style="background:#ef4444; flex:2"></div>
+      </div>
+      <div class="scale-labels">
+        <span>10</span><span>18.5</span><span>25</span><span>30</span><span>40+</span>
+      </div>
+    </div>
+
+    <div class="advice"><%= result.advice %></div>
+  </div>
+  <% } %>
+
+</div>
+
+</body>
+</html>
